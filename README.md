@@ -1,3 +1,3 @@
 # Mini-minecraft  :
 
-https://aibuildsit.github.io/mini-minecraft/
+https://aibuildsit.github.io/Mini-minecraft/
