@@ -230,9 +230,45 @@ function heightAt(x,z){return Math.max(3,Math.floor(5+Math.sin(x*.22)*1.5+Math.c
 function hashNoise(x,y,z){const n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return n-Math.floor(n);}
 function inCave(x,y,z){const a=Math.sin(x*.27+y*.33)*Math.cos(z*.25+y*.17);const b=Math.sin(z*.31-x*.18+y*.21);return a+b*.7>.95;}
 function generateTree(x,z){const h=heightAt(x,z);for(let y=1;y<=3;y++)addBlock(x,h+y,z,"wood");for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=2;dy<=4;dy++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-3)<=4)addBlock(x+dx,h+dy,z+dz,"leaves");}
-function generateWorld(){
- for(let x=0;x<SIZE;x++)for(let z=0;z<SIZE;z++){const h=heightAt(x,z);for(let y=0;y<=h;y++){let type=y===h?"grass":y>=h-2?"dirt":"stone";if(y>1&&y<h-2&&inCave(x,y,z))continue;if(y>1&&y<h-1){const r=hashNoise(x,y,z);if(r>.987)type="iron_ore";else if(r>.963)type="coal_ore";}addBlock(x,y,z,type);}}
- for(let i=0;i<130;i++){const x=3+Math.floor(Math.random()*(SIZE-6)),z=3+Math.floor(Math.random()*(SIZE-6));if(Math.abs(x-SPAWN_X)<5&&Math.abs(z-SPAWN_Z)<5)continue;generateTree(x,z);}
+async function generateWorld(){
+
+  for(let x=0;x<SIZE;x++){
+
+    for(let z=0;z<SIZE;z++){
+
+      const h=heightAt(x,z);
+
+      for(let y=0;y<=h;y++){
+
+        let type=y===h?"grass":y>=h-2?"dirt":"stone";
+
+        if(y>1&&y<h-2&&inCave(x,y,z))continue;
+
+        if(y>1&&y<h-1){
+          const r=hashNoise(x,y,z);
+          if(r>.987)type="iron_ore";
+          else if(r>.963)type="coal_ore";
+        }
+
+        addBlock(x,y,z,type);
+      }
+    }
+
+    // Oddaj przeglądarce czas na odświeżenie ekranu
+    if(x%3===0){
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+    }
+  }
+
+  for(let i=0;i<130;i++){
+
+    const x=3+Math.floor(Math.random()*(SIZE-6));
+    const z=3+Math.floor(Math.random()*(SIZE-6));
+
+    if(Math.abs(x-SPAWN_X)<5&&Math.abs(z-SPAWN_Z)<5)continue;
+
+    generateTree(x,z);
+  }
 }
 
 /* MOBY: ŚWINIE, KROWY, OWCE I KURCZAKI */
