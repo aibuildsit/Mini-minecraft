@@ -10,7 +10,84 @@ body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:
 canvas{display:block;image-rendering:pixelated}
 button{font-weight:bold;color:white;background:#555;border:3px solid;border-color:#aaa #222 #222 #aaa;padding:9px;cursor:pointer}
 button:active{background:#777}
-#start{position:fixed;inset:0;z-index:30;background:#000b;color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#start {
+  position:fixed;
+  inset:0;
+  z-index:30;
+  background:
+    linear-gradient(#0005,#0009),
+    url("menu-bg.jpg") center/cover no-repeat;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  padding:20px;
+}
+
+#start h1 {
+  font-size:clamp(35px,6vw,65px);
+  text-shadow:3px 4px 5px black;
+}
+
+.device-options {
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-top:25px;
+}
+
+.device-card {
+  width:220px;
+  min-height:220px;
+  background:#101a19dd;
+  border:2px solid #777;
+  border-radius:18px;
+  padding:20px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.device-card:hover {
+  border-color:#4bea75;
+  transform:translateY(-5px);
+}
+
+.device-card .icon {
+  font-size:65px;
+}
+
+.device-card h2 {
+  font-size:19px;
+}
+
+.device-card p {
+  font-size:14px;
+}
+
+#loadingText {
+  margin-top:20px;
+  font-size:19px;
+}
+
+@media(max-width:600px) {
+  .device-options {
+    gap:10px;
+  }
+  .device-card {
+    width:min(145px,44vw);
+    min-height:160px;
+    padding:10px;
+  }
+  .device-card .icon {
+    font-size:40px;
+  }
+  .device-card h2 {
+    font-size:14px;
+  }
+}
 #start h1{font-size:36px}
 #start button{font-size:24px;background:#398b35;padding:15px 40px}
 #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font-size:25px;text-shadow:1px 1px 3px black;pointer-events:none}
@@ -54,7 +131,41 @@ button:active{background:#777}
 </style>
 </head>
 <body>
-<div id="start"><h1>🌳 MINI MINECRAFT</h1><p>Ogromny świat, świnie, krowy, owce i kurczaki!</p><button id="startButton">GRAJ</button><p>Komputer: WASD + mysz</p><p>Telefon: joystick + przesuwanie ekranu</p></div>
+<div id="start">
+
+  <h1>MINI MINECRAFT</h1>
+
+  <h2>WYBIERZ SWOJE URZĄDZENIE</h2>
+
+  <p>Dostosujemy grę do Twojego sprzętu!</p>
+
+  <div class="device-options">
+
+    <button class="device-card" data-device="console">
+      <div class="icon">🎮</div>
+      <h2>CONSOLE / VR</h2>
+      <p>Najwyższa jakość grafiki</p>
+    </button>
+
+    <button class="device-card" data-device="pc">
+      <div class="icon">💻</div>
+      <h2>LAPTOP / PC</h2>
+      <p>Zrównoważona wydajność</p>
+    </button>
+
+    <button class="device-card" data-device="mobile">
+      <div class="icon">📱</div>
+      <h2>PHONE / TABLET</h2>
+      <p>Płynna rozgrywka i oszczędność baterii</p>
+    </button>
+
+  </div>
+
+  <p id="loadingText">
+    ⚙️ Grafika zostanie dostosowana do urządzenia.
+  </p>
+
+</div>
 <div id="crosshair">+</div>
 <div id="topInfo">MINI MINECRAFT 3D<br><span id="status">Świat</span></div>
 <div id="survival">❤️ <span id="healthDisplay"></span><br>🍗 <span id="hungerDisplay"></span></div>
@@ -197,19 +308,90 @@ function createDrop(type,amount,x,y,z){if(amount<=0)return;const mat=materials[t
 function removeDrop(mesh){scene.remove(mesh);drops=drops.filter(x=>x!==mesh);}
 function updateDrops(dt){let near=false;for(const d of [...drops]){d.rotation.y+=dt*2;d.position.y+=Math.sin(performance.now()*.003+d.userData.phase)*dt*.1;const dx=d.position.x-player.x,dz=d.position.z-player.z,dy=d.position.y-(player.feet+.8);if(Math.sqrt(dx*dx+dy*dy+dz*dz)<1.5){const left=addItem(d.userData.type,d.userData.amount);d.userData.amount=left;if(left<=0)removeDrop(d);refresh();near=true;}}document.getElementById("pickup").textContent=near?"Podniesiono przedmiot":"";}
 function saveWorld(){const data={worldSize:SIZE,blocks:[...blocks.values()].map(m=>[m.userData.x,m.userData.y,m.userData.z,m.userData.type]),counts:{...counts},inventory:[...inventory],drops:drops.map(m=>[m.userData.type,m.userData.amount,m.position.x,m.position.y,m.position.z]),mobs:mobs.map(m=>[m.type,m.group.position.x,m.group.position.z,m.direction])};try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));document.getElementById("status").textContent="Zapisano ✓";}catch(e){}}
-let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){}
-if(saved&&Array.isArray(saved.blocks)){
- for(const b of saved.blocks)addBlock(...b);
- const maxSaved=saved.blocks.reduce((v,b)=>Math.max(v,b[0],b[2]),0);
- const oldSize=saved.worldSize||(maxSaved<55?48:100);
- for(let x=0;x<SIZE;x++)for(let z=0;z<SIZE;z++){if(x<oldSize&&z<oldSize)continue;const h=heightAt(x,z);for(let y=0;y<=h;y++){let t=y===h?"grass":y>=h-2?"dirt":"stone";if(y>1&&y<h-2&&inCave(x,y,z))continue;if(y>1&&y<h-1){const r=hashNoise(x,y,z);if(r>.987)t="iron_ore";else if(r>.963)t="coal_ore";}addBlock(x,y,z,t);}}
- for(let i=0;i<Math.max(30,Math.floor((SIZE-oldSize)*1.5));i++){let x,z;do{x=3+Math.floor(Math.random()*(SIZE-6));z=3+Math.floor(Math.random()*(SIZE-6));}while(x<oldSize&&z<oldSize);generateTree(x,z);}
- if(saved.counts)for(const id of Object.keys(counts))counts[id]=Math.max(0,Math.min(64,Number(saved.counts[id])||0));
- inventory=Array.isArray(saved.inventory)?saved.inventory.filter(id=>items[id]&&counts[id]>0):[];
- for(const id of Object.keys(counts))if(counts[id]>0&&!inventory.includes(id))inventory.push(id);
- if(Array.isArray(saved.drops))for(const d of saved.drops)if(items[d[0]])createDrop(...d);
-}else generateWorld();
-if(saved&&Array.isArray(saved.mobs)){for(const m of saved.mobs)if(m&&["pig","cow","sheep","chicken"].includes(m[0]))createMob(m[0],m[1],m[2],m[3]);}else generateMobs();
+function initWorld() {
+
+  let saved=null;
+
+  try {
+    saved=JSON.parse(localStorage.getItem(SAVE_KEY));
+  } catch(e) {}
+
+  if(saved && Array.isArray(saved.blocks)) {
+
+    for(const b of saved.blocks) addBlock(...b);
+
+    const maxSaved=saved.blocks.reduce(
+      (v,b)=>Math.max(v,b[0],b[2]),0
+    );
+
+    const oldSize=saved.worldSize||(maxSaved<55?48:100);
+
+    for(let x=0;x<SIZE;x++)
+    for(let z=0;z<SIZE;z++) {
+
+      if(x<oldSize && z<oldSize) continue;
+
+      const h=heightAt(x,z);
+
+      for(let y=0;y<=h;y++) {
+
+        let t=y===h?"grass":y>=h-2?"dirt":"stone";
+
+        if(y>1 && y<h-2 && inCave(x,y,z)) continue;
+
+        if(y>1 && y<h-1) {
+          const r=hashNoise(x,y,z);
+          if(r>.987)t="iron_ore";
+          else if(r>.963)t="coal_ore";
+        }
+
+        addBlock(x,y,z,t);
+      }
+    }
+
+    for(let i=0;i<Math.max(30,Math.floor((SIZE-oldSize)*1.5));i++) {
+
+      let x,z;
+
+      do {
+        x=3+Math.floor(Math.random()*(SIZE-6));
+        z=3+Math.floor(Math.random()*(SIZE-6));
+      } while(x<oldSize && z<oldSize);
+
+      generateTree(x,z);
+    }
+
+    if(saved.counts)
+      for(const id of Object.keys(counts))
+        counts[id]=Math.max(0,Math.min(64,Number(saved.counts[id])||0));
+
+    inventory=Array.isArray(saved.inventory)
+      ?saved.inventory.filter(id=>items[id]&&counts[id]>0):[];
+
+    for(const id of Object.keys(counts))
+      if(counts[id]>0&&!inventory.includes(id))
+        inventory.push(id);
+
+    if(Array.isArray(saved.drops))
+      for(const d of saved.drops)
+        if(items[d[0]])createDrop(...d);
+
+  } else {
+    generateWorld();
+  }
+
+  if(saved && Array.isArray(saved.mobs)) {
+    for(const m of saved.mobs)
+      if(m && ["pig","cow","sheep","chicken"].includes(m[0]))
+        createMob(m[0],m[1],m[2],m[3]);
+  } else {
+    generateMobs();
+  }
+
+  refresh();
+  updateSurvival();
+
+}
 
 /* GRACZ */
 const PLAYER_HEIGHT=1.7,PLAYER_RADIUS=.3;
@@ -239,7 +421,57 @@ joystick.addEventListener("pointerup",resetJoy);joystick.addEventListener("point
 document.getElementById("jump").addEventListener("pointerdown",e=>{e.preventDefault();jumpBuffer=.2;});
 
 /* KAMERA */
-document.getElementById("startButton").addEventListener("click",()=>{document.getElementById("start").style.display="none";if(matchMedia("(pointer:fine)").matches)renderer.domElement.requestPointerLock?.();});
+let gameStarted=false;
+
+document.querySelectorAll(".device-card").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+    if(gameStarted)return;
+
+    const device=button.dataset.device;
+
+    if(device==="console") {
+      renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+    }
+
+    if(device==="pc") {
+      renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+    }
+
+    if(device==="mobile") {
+      renderer.setPixelRatio(Math.min(devicePixelRatio,0.85));
+    }
+
+    renderer.setSize(innerWidth,innerHeight);
+
+    document.getElementById("loadingText").textContent=
+      "⏳ Ładowanie świata...";
+
+    document.querySelectorAll(".device-card").forEach(b=>{
+      b.disabled=true;
+    });
+
+    setTimeout(()=>{
+
+      initWorld();
+
+      gameStarted=true;
+
+      document.getElementById("start").style.display="none";
+
+      document.getElementById("status").textContent=
+        "Świat 140 × 140";
+
+      if(device==="pc" && matchMedia("(pointer:fine)").matches) {
+        renderer.domElement.requestPointerLock?.();
+      }
+
+    },100);
+
+  });
+
+});
 renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch-=e.movementY*.002;pitch=THREE.MathUtils.clamp(pitch,-1.52,1.52);}});
 let lookPointer=null,lastX=0,lastY=0;
@@ -345,9 +577,23 @@ function updatePlayer(dt){
 }
 
 /* START I PĘTLA */
-updateSurvival();refresh();document.getElementById("status").textContent="Świat 140 × 140";
+document.getElementById("status").textContent="Oczekiwanie na wybór urządzenia";
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updatePlayer(dt);updateMining(dt);updateDrops(dt);updateMobs(dt);renderer.render(scene,camera);}
+function animate(){
+
+  requestAnimationFrame(animate);
+
+  const dt=Math.min(clock.getDelta(),.05);
+
+  if(gameStarted) {
+    updatePlayer(dt);
+    updateMining(dt);
+    updateDrops(dt);
+    updateMobs(dt);
+  }
+
+  renderer.render(scene,camera);
+}
 animate();
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 window.addEventListener("beforeunload",saveWorld);
